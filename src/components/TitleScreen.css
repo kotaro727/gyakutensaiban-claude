@@ -1,0 +1,92 @@
+.title-screen {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, #0a0a2e 0%, #1a0a3e 50%, #0a0a2e 100%);
+  position: relative;
+  overflow: hidden;
+}
+
+.title-bg-effect {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background:
+    radial-gradient(circle at 20% 50%, rgba(139, 105, 20, 0.15) 0%, transparent 50%),
+    radial-gradient(circle at 80% 50%, rgba(139, 105, 20, 0.1) 0%, transparent 50%);
+  animation: pulse-bg 4s ease-in-out infinite;
+}
+
+@keyframes pulse-bg {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
+
+.title-content {
+  text-align: center;
+  z-index: 1;
+}
+
+.title-main {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.title-sub {
+  font-size: 52px;
+  color: #ffd700;
+  text-shadow: 0 0 20px rgba(255, 215, 0, 0.5), 3px 3px 0 #8b6914;
+  letter-spacing: 12px;
+  font-weight: 900;
+}
+
+.title-case {
+  font-size: 24px;
+  color: #fff;
+  letter-spacing: 6px;
+  text-shadow: 0 0 10px rgba(255, 255, 255, 0.3);
+}
+
+.title-episode {
+  color: #8b6914;
+  font-size: 18px;
+  letter-spacing: 4px;
+  margin-bottom: 40px;
+}
+
+.title-start-btn {
+  background: linear-gradient(180deg, #8b6914 0%, #6b4f10 100%);
+  border: 2px solid #ffd700;
+  color: white;
+  font-size: 22px;
+  padding: 14px 48px;
+  cursor: pointer;
+  letter-spacing: 6px;
+  font-weight: bold;
+  transition: all 0.3s;
+  text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+  border-radius: 4px;
+}
+
+.title-start-btn:hover {
+  background: linear-gradient(180deg, #a07a18 0%, #8b6914 100%);
+  transform: scale(1.05);
+  box-shadow: 0 0 20px rgba(255, 215, 0, 0.3);
+}
+
+.title-start-btn:active {
+  transform: scale(0.98);
+}
+
+.title-instructions {
+  margin-top: 30px;
+  color: #888;
+  font-size: 13px;
+  line-height: 1.8;
+}
