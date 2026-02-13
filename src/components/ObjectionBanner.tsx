@@ -5,6 +5,7 @@ import './ObjectionBanner.css';
 interface ObjectionBannerProps {
   type: 'objection' | 'hold_it' | 'take_that';
   onComplete: () => void;
+  dramatic?: boolean;
 }
 
 const bannerTexts = {
@@ -19,33 +20,46 @@ const bannerColors = {
   take_that: '#4488ff',
 };
 
-export default function ObjectionBanner({ type, onComplete }: ObjectionBannerProps) {
-  const [phase, setPhase] = useState<'enter' | 'hold' | 'exit'>('enter');
+export default function ObjectionBanner({ type, onComplete, dramatic = false }: ObjectionBannerProps) {
+  const [phase, setPhase] = useState<string>('enter');
   const { playSound } = useSoundEffects();
 
   useEffect(() => {
-    playSound('objection');
+    if (dramatic) {
+      playSound('objection_success');
+    } else {
+      playSound('objection');
+    }
 
-    const holdTimer = setTimeout(() => setPhase('hold'), 300);
-    const exitTimer = setTimeout(() => setPhase('exit'), 1200);
-    const completeTimer = setTimeout(onComplete, 1600);
+    const prefix = dramatic ? 'flash-' : '';
+    const holdDelay = dramatic ? 350 : 300;
+    const exitDelay = dramatic ? 1800 : 1200;
+    const completeDelay = dramatic ? 2300 : 1600;
+
+    setPhase(`${prefix}enter`);
+    const holdTimer = setTimeout(() => setPhase(`${prefix}hold`), holdDelay);
+    const exitTimer = setTimeout(() => setPhase(`${prefix}exit`), exitDelay);
+    const completeTimer = setTimeout(onComplete, completeDelay);
 
     return () => {
       clearTimeout(holdTimer);
       clearTimeout(exitTimer);
       clearTimeout(completeTimer);
     };
-  }, [onComplete, playSound]);
+  }, [onComplete, playSound, dramatic]);
+
+  const bannerClass = dramatic ? 'objection-banner-big' : 'objection-banner';
+  const textClass = dramatic ? 'objection-text-big' : 'objection-text';
 
   return (
     <div className={`objection-overlay ${phase}`}>
       <div
-        className={`objection-banner ${phase}`}
+        className={`${bannerClass} ${phase}`}
         style={{
           background: `linear-gradient(135deg, ${bannerColors[type]}, ${bannerColors[type]}dd)`,
         }}
       >
-        <span className="objection-text">{bannerTexts[type]}</span>
+        <span className={textClass}>{bannerTexts[type]}</span>
       </div>
     </div>
   );

@@ -1,6 +1,6 @@
 import { useRef, useCallback } from 'react';
 
-type SoundType = 'objection' | 'text' | 'penalty' | 'gavel' | 'correct' | 'wrong';
+type SoundType = 'objection' | 'objection_success' | 'text' | 'penalty' | 'gavel' | 'correct' | 'wrong';
 
 const audioContextRef = { current: null as AudioContext | null };
 
@@ -36,6 +36,15 @@ export function useSoundEffects() {
           playTone(440, 0.3, 'sawtooth', 0.15);
           setTimeout(() => playTone(554, 0.3, 'sawtooth', 0.15), 100);
           setTimeout(() => playTone(659, 0.5, 'sawtooth', 0.15), 200);
+          break;
+        case 'objection_success':
+          // Triumphant fanfare - loud and satisfying
+          playTone(523, 0.2, 'sawtooth', 0.2);
+          setTimeout(() => playTone(659, 0.2, 'sawtooth', 0.2), 150);
+          setTimeout(() => playTone(784, 0.2, 'sawtooth', 0.2), 300);
+          setTimeout(() => playTone(1047, 0.6, 'sawtooth', 0.25), 450);
+          setTimeout(() => playTone(784, 0.15, 'square', 0.15), 500);
+          setTimeout(() => playTone(1047, 0.8, 'sawtooth', 0.25), 650);
           break;
         case 'text': {
           const now = Date.now();

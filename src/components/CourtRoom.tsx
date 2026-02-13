@@ -31,6 +31,7 @@ export default function CourtRoom() {
   const [objectionType, setObjectionType] = useState<'objection' | 'hold_it' | 'take_that'>('objection');
   const [shaking, setShaking] = useState(false);
   const [evidenceMode, setEvidenceMode] = useState<'view' | 'present'>('view');
+  const [pendingEvidenceId, setPendingEvidenceId] = useState<string | null>(null);
 
   const currentDialog = state.dialogQueue[state.currentDialogIndex];
 
@@ -46,7 +47,7 @@ export default function CourtRoom() {
   // Play sounds on phase change
   useEffect(() => {
     if (state.phase === 'objection_success') {
-      playSound('correct');
+      playSound('objection_success');
     } else if (state.phase === 'objection_fail' || state.phase === 'penalty') {
       playSound('penalty');
     } else if (state.phase === 'game_over') {
@@ -72,19 +73,37 @@ export default function CourtRoom() {
 
   const handleObjectionComplete = useCallback(() => {
     setShowObjection(false);
-    if (objectionType === 'hold_it') {
+    if (pendingEvidenceId) {
+      // "異議あり！" banner finished — now present the correct evidence
+      presentEvidence(pendingEvidenceId);
+      setPendingEvidenceId(null);
+    } else if (objectionType === 'hold_it') {
       press();
     } else if (objectionType === 'take_that') {
       setEvidenceMode('present');
       toggleEvidenceMenu();
     }
-  }, [objectionType, press, toggleEvidenceMenu]);
+  }, [objectionType, press, toggleEvidenceMenu, pendingEvidenceId, presentEvidence]);
 
   const handleEvidenceSelect = useCallback(
     (evidenceId: string) => {
-      presentEvidence(evidenceId);
+      // Check if this is the correct evidence for the current line
+      const testimony = testimonies[state.currentTestimonyIndex];
+      const line = testimony?.lines[state.currentLineIndex];
+      const isCorrect = line?.contradictionEvidenceId === evidenceId;
+
+      if (isCorrect) {
+        // Correct! Show "異議あり！" banner first, then present
+        setPendingEvidenceId(evidenceId);
+        closeEvidenceMenu();
+        setObjectionType('objection');
+        setShowObjection(true);
+      } else {
+        // Wrong - submit immediately (penalty)
+        presentEvidence(evidenceId);
+      }
     },
-    [presentEvidence]
+    [presentEvidence, closeEvidenceMenu, state.currentTestimonyIndex, state.currentLineIndex]
   );
 
   // Title screen
@@ -214,7 +233,11 @@ export default function CourtRoom() {
 
       {/* Objection Banner */}
       {showObjection && (
-        <ObjectionBanner type={objectionType} onComplete={handleObjectionComplete} />
+        <ObjectionBanner
+          type={objectionType}
+          onComplete={handleObjectionComplete}
+          dramatic={pendingEvidenceId !== null}
+        />
       )}
     </div>
   );

@@ -6,6 +6,8 @@ interface CharacterDisplayProps {
 }
 
 function DefenseAttorney({ expression }: { expression: Expression }) {
+  const isPointing = expression === 'angry';
+
   const getEyes = () => {
     switch (expression) {
       case 'surprised': return { left: 'M 68 52 Q 72 45 76 52 Q 72 59 68 52', right: 'M 88 52 Q 92 45 96 52 Q 92 59 88 52' };
@@ -21,7 +23,7 @@ function DefenseAttorney({ expression }: { expression: Expression }) {
   const getMouth = () => {
     switch (expression) {
       case 'surprised': return 'M 76 66 Q 82 75 88 66';
-      case 'angry': return 'M 76 68 L 82 65 L 88 68';
+      case 'angry': return 'M 74 65 Q 80 60 86 65 Q 80 69 74 65';
       case 'sweating': return 'M 76 68 Q 82 72 88 68';
       case 'happy': return 'M 76 66 Q 82 73 88 66';
       case 'thinking': return 'M 78 68 Q 82 70 86 68';
@@ -32,8 +34,12 @@ function DefenseAttorney({ expression }: { expression: Expression }) {
 
   const eyes = getEyes();
 
+  // Wider viewBox when pointing to accommodate the extended arm
+  const viewBox = isPointing ? '-20 0 280 200' : '0 0 160 200';
+  const width = isPointing ? 280 : 160;
+
   return (
-    <svg viewBox="0 0 160 200" width="160" height="200">
+    <svg viewBox={viewBox} width={width} height="200">
       {/* Hair */}
       <path d="M 55 25 Q 50 15 60 10 Q 80 0 100 10 Q 112 15 108 25 Q 115 30 110 40 L 105 45 L 55 45 L 50 40 Q 45 30 55 25" fill="#1a1a2e" />
       <path d="M 58 20 Q 65 5 80 8 Q 70 15 65 25" fill="#2a2a4e" />
@@ -60,25 +66,54 @@ function DefenseAttorney({ expression }: { expression: Expression }) {
       <path d={eyes.left} fill="#1a1a2e" />
       <path d={eyes.right} fill="#1a1a2e" />
       {/* Mouth */}
-      <path d={getMouth()} fill="none" stroke="#c0392b" strokeWidth="2" />
-      {/* Suit - Blue */}
-      <path d="M 50 80 L 35 180 L 55 180 L 65 110 L 82 95 L 99 110 L 109 180 L 129 180 L 114 80 Q 100 72 82 72 Q 64 72 50 80" fill="#2955a8" />
-      {/* Tie */}
-      <path d="M 78 80 L 82 120 L 86 80 Z" fill="#c0392b" />
-      {/* Collar */}
-      <path d="M 68 78 L 78 80 L 82 85 L 86 80 L 96 78 L 92 72 L 72 72 Z" fill="white" />
+      <path d={getMouth()} fill={isPointing ? '#c0392b' : 'none'} stroke="#c0392b" strokeWidth="2" />
+
+      {isPointing ? (
+        <>
+          {/* Suit - Blue, body turned right */}
+          <path d="M 50 80 L 35 180 L 55 180 L 65 115 L 82 95 L 95 100 L 95 180 L 115 180 L 120 85 Q 105 72 82 72 Q 64 72 50 80" fill="#2955a8" />
+          {/* Collar */}
+          <path d="M 68 78 L 78 80 L 82 85 L 86 80 L 96 78 L 92 72 L 72 72 Z" fill="white" />
+          {/* Tie */}
+          <path d="M 78 80 L 82 120 L 86 80 Z" fill="#c0392b" />
+
+          {/* Right arm - extended pointing */}
+          {/* Upper arm from right shoulder */}
+          <path d="M 115 82 L 145 72 L 170 62 L 172 68 L 147 78 L 117 88 Z" fill="#2955a8" />
+          {/* Forearm with shirt cuff */}
+          <path d="M 168 60 L 210 42 L 212 48 L 170 66 Z" fill="#2955a8" />
+          {/* Cuff */}
+          <path d="M 208 40 L 215 38 L 217 44 L 210 46 Z" fill="white" />
+          {/* Hand */}
+          <path d="M 213 36 L 228 30 Q 232 29 232 33 L 218 40 Z" fill="#fce4c0" />
+          {/* Pointing index finger */}
+          <path d="M 228 29 L 252 20 Q 255 19 254 22 L 232 32 Z" fill="#fce4c0" />
+          {/* Other fingers curled */}
+          <path d="M 218 40 Q 222 42 220 45 Q 216 44 218 40" fill="#fce4c0" />
+          <path d="M 215 42 Q 219 45 217 48 Q 213 47 215 42" fill="#fce4c0" />
+          <path d="M 213 44 Q 216 47 214 50 Q 211 48 213 44" fill="#fce4c0" />
+          {/* Thumb */}
+          <path d="M 226 33 Q 224 37 220 38 L 222 35 Z" fill="#fce4c0" />
+
+          {/* Left arm at side, slightly back */}
+          <path d="M 52 85 L 40 120 L 35 150 L 45 152 L 50 125 L 58 95 Z" fill="#2955a8" />
+        </>
+      ) : (
+        <>
+          {/* Suit - Blue (normal pose) */}
+          <path d="M 50 80 L 35 180 L 55 180 L 65 110 L 82 95 L 99 110 L 109 180 L 129 180 L 114 80 Q 100 72 82 72 Q 64 72 50 80" fill="#2955a8" />
+          {/* Tie */}
+          <path d="M 78 80 L 82 120 L 86 80 Z" fill="#c0392b" />
+          {/* Collar */}
+          <path d="M 68 78 L 78 80 L 82 85 L 86 80 L 96 78 L 92 72 L 72 72 Z" fill="white" />
+        </>
+      )}
+
       {/* Sweat drop */}
       {expression === 'sweating' && (
         <path d="M 112 40 Q 115 48 112 52 Q 109 48 112 40" fill="#5dade2">
           <animate attributeName="opacity" values="1;0.3;1" dur="1s" repeatCount="indefinite" />
         </path>
-      )}
-      {/* Pointing hand for angry/objection */}
-      {expression === 'angry' && (
-        <g>
-          <path d="M 130 90 L 155 80 L 158 83 L 133 95 Z" fill="#fce4c0" />
-          <circle cx="158" cy="81.5" r="2" fill="#fce4c0" />
-        </g>
       )}
     </svg>
   );
