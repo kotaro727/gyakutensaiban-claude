@@ -40,11 +40,39 @@ function DefenseAttorney({ expression }: { expression: Expression }) {
 
   return (
     <svg viewBox={viewBox} width={width} height="200">
-      {/* Hair */}
-      <path d="M 55 25 Q 50 15 60 10 Q 80 0 100 10 Q 112 15 108 25 Q 115 30 110 40 L 105 45 L 55 45 L 50 40 Q 45 30 55 25" fill="#1a1a2e" />
-      <path d="M 58 20 Q 65 5 80 8 Q 70 15 65 25" fill="#2a2a4e" />
-      {/* Face */}
+      {/* Face (drawn first, hair overlaps on top) */}
       <ellipse cx="82" cy="55" rx="28" ry="25" fill="#fce4c0" />
+
+      {/* Hair - spiky Ace Attorney style */}
+      {/* Main hair base covering top of head */}
+      <path d="M 52 42 Q 50 28 55 20 Q 62 12 82 11 Q 102 12 110 20 Q 115 28 112 42 L 110 47 L 54 47 Z" fill="#1a1a2e" />
+
+      {/* Large spikes pointing up and to the right (signature look) */}
+      {/* Spike 1 - tallest main spike */}
+      <path d="M 88 16 Q 100 -2 118 -14 Q 108 0 105 10 Q 98 6 88 16" fill="#1a1a2e" />
+      {/* Spike 2 - second spike */}
+      <path d="M 80 14 Q 92 -4 110 -16 Q 100 -2 96 8 Q 90 4 80 14" fill="#1a1a2e" />
+      {/* Spike 3 - third spike */}
+      <path d="M 94 20 Q 106 4 124 -4 Q 114 8 110 16 Q 104 12 94 20" fill="#1a1a2e" />
+      {/* Spike 4 - back spike */}
+      <path d="M 72 16 Q 78 -2 94 -10 Q 86 2 82 12 Q 78 8 72 16" fill="#1a1a2e" />
+      {/* Spike 5 - small back spike */}
+      <path d="M 62 22 Q 62 8 74 -4 Q 70 8 68 16 Q 65 12 62 22" fill="#1a1a2e" />
+      {/* Spike 6 - forward short spike */}
+      <path d="M 98 18 Q 112 2 126 -2 Q 118 8 114 14 Q 108 10 98 18" fill="#1a1a2e" />
+
+      {/* Hair highlight/shine */}
+      <path d="M 78 18 Q 84 14 92 16 Q 86 20 78 18" fill="#2a2a4e" />
+      <path d="M 95 12 Q 102 6 108 10 Q 102 14 95 12" fill="#2a2a4e" />
+
+      {/* Sideburns */}
+      <path d="M 54 40 L 52 52 Q 54 55 57 52 L 56 42 Z" fill="#1a1a2e" />
+      <path d="M 110 40 L 112 52 Q 110 55 107 52 L 108 42 Z" fill="#1a1a2e" />
+
+      {/* Front bangs hanging over forehead */}
+      <path d="M 60 33 Q 58 25 62 20 Q 64 27 68 33 Q 65 30 60 33" fill="#1a1a2e" />
+      <path d="M 67 30 Q 66 22 70 18 Q 72 25 74 30 Q 71 28 67 30" fill="#1a1a2e" />
+      <path d="M 74 31 Q 74 24 78 20 Q 79 26 80 31 Q 77 29 74 31" fill="#1a1a2e" />
       {/* Eyebrows */}
       {expression === 'angry' ? (
         <>

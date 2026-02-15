@@ -1,0 +1,9 @@
+.character-image {
+  height: 260px;
+  width: auto;
+  object-fit: contain;
+  image-rendering: auto;
+  user-select: none;
+  pointer-events: none;
+  filter: drop-shadow(2px 4px 6px rgba(0, 0, 0, 0.4));
+}

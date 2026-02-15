@@ -3,6 +3,8 @@ import { useGameState } from '../hooks/useGameState';
 import { useSoundEffects } from '../hooks/useSoundEffects';
 import { testimonies, evidence } from '../data/scenario';
 import { Witness1, Witness2, DefenseAttorney, Prosecutor, Judge } from './CharacterDisplay';
+import CharacterImage from './CharacterImage';
+import type { CharacterType } from './CharacterImage';
 import DialogBox from './DialogBox';
 import EvidenceMenu from './EvidenceMenu';
 import PenaltyGauge from './PenaltyGauge';
@@ -11,6 +13,29 @@ import ObjectionBanner from './ObjectionBanner';
 import TitleScreen from './TitleScreen';
 import type { Expression, CharacterPosition } from '../types';
 import './CourtRoom.css';
+
+// Load background images via Vite glob (supports both .jpg and .png)
+const bgModules = import.meta.glob<{ default: string }>(
+  '../assets/backgrounds/bg_*.{jpg,png,webp}',
+  { eager: true }
+);
+
+function getBackgroundImage(position: CharacterPosition): string | null {
+  const positionMap: Record<CharacterPosition, string> = {
+    defense: 'bg_defense',
+    prosecution: 'bg_prosecution',
+    witness: 'bg_witness',
+    judge: 'bg_judge',
+  };
+  const baseName = positionMap[position];
+  // Search for any matching extension
+  for (const [key, mod] of Object.entries(bgModules)) {
+    if (key.includes(baseName)) {
+      return mod.default;
+    }
+  }
+  return null;
+}
 
 export default function CourtRoom() {
   const {
@@ -119,7 +144,17 @@ export default function CourtRoom() {
   const currentTestimony = testimonies[state.currentTestimonyIndex];
   const isWitness2 = currentTestimony?.witnessId === 'witness2';
 
-  const renderCharacter = () => {
+  // Map position to CharacterImage character type
+  const getCharacterType = (): CharacterType => {
+    switch (characterPosition) {
+      case 'defense': return 'defense';
+      case 'prosecution': return 'prosecutor';
+      case 'witness': return isWitness2 ? 'witness2' : 'witness1';
+      case 'judge': return 'judge';
+    }
+  };
+
+  const getSvgFallback = () => {
     switch (characterPosition) {
       case 'defense':
         return <DefenseAttorney expression={expression} />;
@@ -132,6 +167,14 @@ export default function CourtRoom() {
     }
   };
 
+  const renderCharacter = () => (
+    <CharacterImage
+      character={getCharacterType()}
+      expression={expression}
+      fallback={getSvgFallback()}
+    />
+  );
+
   // Background based on character position
   const getBgClass = () => {
     switch (characterPosition) {
@@ -143,13 +186,19 @@ export default function CourtRoom() {
     }
   };
 
+  const bgImage = getBackgroundImage(characterPosition);
+  const bgStyle = bgImage ? { backgroundImage: `url(${bgImage})` } : undefined;
+
   const isEnding = state.phase === 'verdict_not_guilty' || state.phase === 'verdict_guilty' || state.phase === 'game_over';
   const lastDialog = state.currentDialogIndex >= state.dialogQueue.length - 1;
 
   return (
     <div className={`courtroom ${shaking ? 'screen-shake' : ''}`}>
       {/* Background */}
-      <div className={`courtroom-bg ${getBgClass()}`} />
+      <div
+        className={`courtroom-bg ${getBgClass()}${bgImage ? ' has-bg-image' : ''}`}
+        style={bgStyle}
+      />
 
       {/* Penalty Gauge */}
       <PenaltyGauge current={state.penaltyCount} max={state.maxPenalty} />

@@ -33,11 +33,13 @@ export default function DialogBox({ speaker, text, onAdvance, showContinueIndica
   return (
     <div className="dialog-box" onClick={handleClick}>
       <div className="dialog-speaker">{speaker}</div>
-      <div className="dialog-text">
-        {displayedText}
-        {isComplete && showContinueIndicator && (
-          <span className="dialog-continue">▼</span>
-        )}
+      <div className="dialog-text-box">
+        <div className="dialog-text">
+          {displayedText}
+          {isComplete && showContinueIndicator && (
+            <span className="dialog-continue">▼</span>
+          )}
+        </div>
       </div>
     </div>
   );
